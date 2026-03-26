@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>National Geographic | EarthQuest: Tectonic Survival</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #0a1a2f;
+            font-family: 'Segoe UI', 'Roboto', 'Georgia', 'Times New Roman', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* National Geographic Vibe Container */
+        .ng-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Header Style */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 4px solid #fcb42e;
+            padding-bottom: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #f9d423 0%, #fdaa33 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .badge {
+            background: #2c3e2f;
+            padding: 6px 14px;
+            border-radius: 40px;
+            color: #f0e6a0;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        .score-panel {
+            background: #00000066;
+            backdrop-filter: blur(8px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border-left: 5px solid #fcb42e;
+            font-weight: bold;
+            color: white;
+        }
+        .score-panel span {
+            color: #fcb42e;
+            font-size: 1.6rem;
+            margin: 0 4px;
+        }
+
+        /* Map Wrapper - Interactive */
+        .map-container {
+            background: #0e2a3b;
+            border-radius: 28px;
+            padding: 15px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            position: relative;
+            border: 1px solid #fcb42e55;
+        }
+        .world-map-svg {
+            width: 100%;
+            background: #1a4b6e;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: block;
+        }
+        .map-title {
+            position: absolute;
+            top: 25px;
+            left: 30px;
+            background: rgba(0,0,0,0.7);
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: #ffd966;
+            font-weight: bold;
+            font-size: 0.8rem;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            z-index: 5;
+        }
+        .click-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            background: #000000aa;
+            border-radius: 40px;
+            padding: 6px 15px;
+            font-size: 0.7rem;
+            color: #ffdd99;
+            pointer-events: none;
+            font-style: italic;
+        }
+
+        /* Character & Interaction Area */
+        .expedition-area {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .character-card {
+            flex: 1.2;
+            background: linear-gradient(145deg, #1e3a3f, #0e2a2e);
+            border-radius: 36px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            border: 1px solid #fcb42e60;
+        }
+        .avatar {
+            font-size: 5.5rem;
+            background: #2b5e3b;
+            border-radius: 60px;
+            padding: 12px;
+            animation: bounceGlow 3s infinite ease;
+        }
+        @keyframes bounceGlow {
+            0% { transform: translateY(0px); text-shadow: 0 0 0 #fcb42e; }
+            50% { transform: translateY(-8px); text-shadow: 0 0 8px #fcb42e; }
+            100% { transform: translateY(0px); text-shadow: 0 0 0 #fcb42e; }
+        }
+        .speech-bubble {
+            background: #fef7e0;
+            padding: 16px 20px;
+            border-radius: 28px;
+            position: relative;
+            flex: 1;
+            font-weight: 500;
+            color: #2c2b26;
+            font-size: 1rem;
+            box-shadow: 5px 5px 0 #8b6b3d;
+        }
+        .speech-bubble:before {
+            content: '🗣️';
+            position: absolute;
+            left: -30px;
+            top: 20px;
+            font-size: 1.8rem;
+            opacity: 0.7;
+        }
+        .quiz-panel {
+            flex: 2;
+            background: #101f29e6;
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 22px;
+            border: 1px solid #fcb42e;
+            transition: all 0.3s;
+        }
+        .quiz-question {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #ffecb3;
+            margin-bottom: 18px;
+            border-left: 5px solid #fcb42e;
+            padding-left: 18px;
+        }
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .quiz-btn {
+            background: #1f3445;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 60px;
+            text-align: left;
+            font-weight: 500;
+            color: #eef4ff;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .quiz-btn:hover:not(:disabled) {
+            background: #2e4b62;
+            transform: translateX(8px);
+            border-left: 4px solid #fcb42e;
+        }
+        .quiz-btn.disabled-opt, .quiz-btn:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+        .feedback {
+            background: #00000077;
+            padding: 12px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #ddddbb;
+        }
+        .next-stage {
+            background: #fcb42e;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e2a2a;
+            font-family: inherit;
+        }
+        .next-stage:disabled {
+            background: #6a5a3a;
+            cursor: not-allowed;
+        }
+        .reset-map-btn {
+            background: #2a3e4b;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            margin-top: 12px;
+            color: #ffdd99;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+        .plate-feedback {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: #ffbb77;
+        }
+        @media (max-width: 780px) {
+            .expedition-area {
+                flex-direction: column;
+            }
+            .quiz-question {
+                font-size: 1rem;
+            }
+        }
+        .success-mark {
+            color: #6fcf97;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.7rem;
+            color: #8a9bb5;
+        }
+    </style>
+</head>
+<body>
+<div class="ng-container">
+    <div class="header">
+        <div class="logo-area">
+            <div class="logo">🌋 EARTHQUEST</div>
+            <div class="badge">NATIONAL GEOGRAPHIC • SEISMIC EXPEDITION</div>
+        </div>
+        <div class="score-panel">
+            🧭 SURVIVAL SCORE &nbsp;&nbsp;🏆 <span id="totalScoreDisplay">0</span> pts
+        </div>
+    </div>
+
+    <!-- Interactive World Map -->
+    <div class="map-container">
+        <div class="map-title">📍 TAP ANY SEISMIC ZONE • IDENTIFY THE TECTONIC PLATE</div>
+        <div class="click-hint">🌍 Click on colored regions → Plate Quiz</div>
+        <svg class="world-map-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background ocean -->
+            <rect width="1000" height="500" fill="#1a6d8f" />
+            
+            <!-- Tectonic Plate Regions (simplified but educational interactive zones) -->
+            <!-- Pacific Plate Zone (East Asia to Americas) -->
+            <polygon points="550,150 750,130 820,180 860,240 840,320 780,360 700,380 620,370 560,340 520,280 530,210 550,150" fill="#c99e6f" opacity="0.85" stroke="#f5b642" stroke-width="2" data-plate="Pacific Plate" data-region="ring of fire" />
+            <!-- North American Plate -->
+            <polygon points="250,80 480,90 520,130 500,180 440,200 380,190 320,170 260,160 220,130 210,100 250,80" fill="#c0a16b" opacity="0.85" stroke="#f5b642" stroke-width="2" data-plate="North American Plate" />
+            <!-- Eurasian Plate -->
+            <polygon points="530,80 780,70 860,100 840,150 800,170 720,180 640,170 580,150 540,120 530,80" fill="#b58f60" opacity="0.85" stroke="#f5b642" stroke-width="2" data-plate="Eurasian Plate" />
+            <!-- Indo-Australian Plate -->
+            <polygon points="740,260 820,270 860,310 840,360 780,370 720,350 710,300 740,260" fill="#aa8358" opacity="0.85" stroke="#f5b642" stroke-width="2" data-plate="Indo-Australian Plate" />
+            <!-- South American Plate -->
+            <polygon points="380,310 460,300 500,330 490,370 440,400 390,390 360,350 370,320 380,310" fill="#b48b57" opacity="0.85" stroke="#f5b642" stroke-width="2" data-plate="South American Plate" />
+            <!-- African Plate -->
+            <polygon points="520,240 610,235 630,270 600,310 550,320 510,300 500,260 520,240" fill="#af8860" opacity="0.85" stroke="#f5b642" stroke-width="2" data-plate="African Plate" />
+            <!-- Additional hint: small labels (not interactive but aesthetic) -->
+            <text x="660" y="100" fill="#FFF8E7" font-size="9" font-weight="bold" opacity="0.8">EURASIAN</text>
+            <text x="300" y="150" fill="#FFF8E7" font-size="9">N. AMERICAN</text>
+            <text x="620" y="320" fill="#FFF8E7" font-size="9">PACIFIC</text>
+        </svg>
+    </div>
+
+    <!-- Expedition & Quiz Zone with Animated Character -->
+    <div class="expedition-area">
+        <div class="character-card">
+            <div class="avatar">🦎🧭</div>
+            <div class="speech-bubble" id="characterTalk">
+                "Greetings, explorer! Click any colored tectonic zone on the map.<br>
+                Identify the plate correctly to start your survival training!"
+            </div>
+        </div>
+        <div class="quiz-panel" id="quizPanel">
+            <div id="quizDynamicArea">
+                <div class="quiz-question" id="activeQuestion">🌎 Click on a seismic zone to begin the challenge.</div>
+                <div class="quiz-options" id="optionsContainer"></div>
+                <div class="feedback" id="feedbackMsg">⚡ National Geographic tip: Plate boundaries host 90% of earthquakes.</div>
+                <button class="next-stage" id="nextButton" disabled>▶ CONTINUE EXPEDITION</button>
+                <button class="reset-map-btn" id="resetGameBtn">⟳ RESTART ADVENTURE</button>
+            </div>
+        </div>
+    </div>
+    <footer>© National Geographic Society | Interactive Seismic Survival — Master the "Drop, Cover, Hold On" & more</footer>
+</div>
+
+<script>
+    // ---------- GAME STATE ----------
+    let currentPhase = "MAP_SELECTION";   // MAP_SELECTION -> PLATE_QUIZ -> SURVIVAL_QUESTIONS
+    let selectedPlateName = "";
+    let currentSurvivalIndex = 0;
+    let totalScore = 0;
+    let answerLocked = false;
+    let survivalQuestions = [];     // will be filled per plate
+    let currentSurvivalSet = [];    // questions array
+    let currentFeedbackMsg = "";
+
+    // DOM Elements
+    const totalScoreSpan = document.getElementById("totalScoreDisplay");
+    const characterTalkDiv = document.getElementById("characterTalk");
+    const activeQuestionDiv = document.getElementById("activeQuestion");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackDiv = document.getElementById("feedbackMsg");
+    const nextButton = document.getElementById("nextButton");
+    const resetBtn = document.getElementById("resetGameBtn");
+
+    // ------------------- SURVIVAL QUESTION BANK (Earthquake Precautions & Skills) ------------------
+    const survivalBank = {
+        "Pacific Plate": [
+            { question: "🚨 You live near the 'Ring of Fire' (Pacific). What is the MOST essential item to include in your earthquake emergency kit?", 
+              options: ["Canned food & manual can opener", "Portable generator", "Heavy winter coat", "Luxury candles"], 
+              correct: 0, points: 15, explanation: "✅ Correct! A manual can opener & non-perishable food are critical. Generators may fail; focus on basics." },
+            { question: "🌊 A massive earthquake just struck off the coast. What is your immediate action regarding a potential tsunami?", 
+              options: ["Watch the ocean for a receding wave", "Move immediately inland or to high ground", "Stay near the shore to take videos", "Go to the basement"], 
+              correct: 1, points: 15, explanation: "✅ Right! After strong shaking near coast, evacuate to high ground immediately. Never wait for official warning." },
+            { question: "🏠 During violent shaking (indoors), which technique saves lives?", 
+              options: ["Run outside fast", "Stand in a doorway", "Drop, Cover, and Hold On", "Jump out the window"], 
+              correct: 2, points: 20, explanation: "✅ Excellent! Drop under sturdy table, cover head, hold on. Doorways aren't safest in modern homes." }
+        ],
+        "North American Plate": [
+            { question: "🏔️ You're in California on the San Andreas fault. During an earthquake, what should you do if you are driving?", 
+              options: ["Stop under an overpass", "Pull over safely, set parking brake, stay inside until shaking stops", "Speed up to get away", "Exit the car and lie flat"], 
+              correct: 1, points: 15, explanation: "✅ Correct! Avoid bridges, pull over in clear area, stay buckled until shaking ends." },
+            { question: "🏢 If you are in a high-rise building, what is the best action?", 
+              options: ["Use elevator to leave quickly", "Get under a desk, avoid windows, hold on", "Run to stairwell immediately", "Stand near exterior glass"], 
+              correct: 1, points: 15, explanation: "✅ Perfect! Drop, cover, hold on. Elevators may fail, stay away from glass." },
+            { question: "🧯 After the main shock, what is a critical safety check?", 
+              options: ["Check for gas leaks and damage carefully", "Light a match to see if gas is leaking", "Ignore small fires", "Drink tap water immediately"], 
+              correct: 0, points: 15, explanation: "✅ Good! Shut off gas if you smell it. Check hazards; be ready for aftershocks." }
+        ],
+        "Eurasian Plate": [
+            { question: "🏛️ You are in a historic stone building in Istanbul. Earthquake hits. Best move?", 
+              options: ["Stand under heavy arch", "Get next to an interior wall, protect head and neck", "Run into the courtyard immediately", "Hide in the attic"], 
+              correct: 1, points: 15, explanation: "✅ Find sturdy cover near interior wall, protect from falling debris. Avoid unsafe old masonry." },
+            { question: "📱 What is the best communication strategy after a major quake?", 
+              options: ["Keep calls short, use text messages to save bandwidth", "Make long video calls", "Keep calling repeatedly until connected", "Use walkie-talkies only"], 
+              correct: 0, points: 15, explanation: "✅ Texts conserve network; keep voice calls brief for emergencies." }
+        ],
+        "Indo-Australian Plate": [
+            { question: "🏝️ You are in Indonesia during a quake. Which 'Triangle of Life' myth is FALSE?", 
+              options: ["Lie next to heavy furniture", "DROP, COVER, HOLD ON under strong table", "Run to the beach for safety", "Stand near a mirror"], 
+              correct: 2, points: 20, explanation: "✅ Correct! Never run to beach after shaking due to tsunami risk. Always follow DCH." }
+        ],
+        "South American Plate": [
+            { question: "⛰️ Andes mountains, sudden earthquake. What is a vital landslide precaution?", 
+              options: ["Stay in valleys near rivers", "Move to open areas away from steep slopes", "Sleep in a car parked on hill", "Ignore small rockfalls"], 
+              correct: 1, points: 15, explanation: "✅ Move away from slopes; landslides are triggered by quakes." }
+        ],
+        "African Plate": [
+            { question: "🌍 East African Rift earthquake: What survival gear is essential in hot climate?", 
+              options: ["Extra water & dust mask", "Heavy blanket", "Snow boots", "Ice pick"], 
+              correct: 0, points: 15, explanation: "✅ Water is critical in arid zones. Dust masks help with debris." }
+        ]
+    };
+
+    // Default set for any plate without specific (fallback)
+    const defaultSurvival = [
+        { question: "🪢 What is the first thing you should do after an earthquake stops?", options: ["Check yourself for injuries, then help others", "Run outside screaming", "Turn on all gas", "Hide under bed"], correct: 0, points: 15, explanation: "✅ Ensure your safety first, then assist others. Check for hazards." },
+        { question: "📞 When is it safe to call emergency services?", options: ["Only for life-threatening situations", "To ask about weather", "Immediately to all contacts", "Never call"], correct: 0, points: 10, explanation: "✅ Use emergency lines for critical needs only." }
+    ];
+
+    function updateUI_Score() {
+        totalScoreSpan.innerText = totalScore;
+    }
+
+    // Reset full game (keep map interactive)
+    function fullReset() {
+        currentPhase = "MAP_SELECTION";
+        selectedPlateName = "";
+        currentSurvivalIndex = 0;
+        answerLocked = false;
+        totalScore = 0;
+        updateUI_Score();
+        // reset UI
+        activeQuestionDiv.innerHTML = "🌎 Click on a colored tectonic zone on the map to start the plate identification challenge.";
+        optionsContainer.innerHTML = "";
+        feedbackDiv.innerHTML = "⚡ Tap any plate region: Pacific, North American, Eurasian, etc.";
+        nextButton.disabled = true;
+        characterTalkDiv.innerHTML = "🗺️ \"Select a tectonic plate zone on the map! Identify it correctly, then master earthquake survival.\"";
+        // enable map selection again by cleaning any leftover lock
+        document.querySelectorAll('.world-map-svg polygon').forEach(poly => {
+            poly.style.pointerEvents = "auto";
+            poly.style.opacity = "0.85";
+        });
+        currentSurvivalSet = [];
+    }
+
+    // Load plate quiz (first interaction)
+    function askPlateName(plateName) {
+        if (currentPhase === "SURVIVAL_QUESTIONS") return; // already in quiz mode, ignore map clicks
+        selectedPlateName = plateName;
+        currentPhase = "PLATE_QUIZ";
+        activeQuestionDiv.innerHTML = `🌋 TECTONIC CHALLENGE: Name the tectonic plate you just selected!`;
+        optionsContainer.innerHTML = "";
+        // Generate 4 plate name options including correct
+        const allPlates = ["Pacific Plate", "North American Plate", "Eurasian Plate", "Indo-Australian Plate", "South American Plate", "African Plate"];
+        const optionsSet = new Set();
+        optionsSet.add(selectedPlateName);
+        while(optionsSet.size < 4) {
+            let rand = allPlates[Math.floor(Math.random() * allPlates.length)];
+            optionsSet.add(rand);
+        }
+        const shuffled = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+        shuffled.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "quiz-btn";
+            btn.innerHTML = `🌐 ${opt}`;
+            btn.addEventListener('click', () => handlePlateAnswer(opt, btn));
+            optionsContainer.appendChild(btn);
+        });
+        feedbackDiv.innerHTML = "🧭 Which plate did you click? Choose wisely!";
+        nextButton.disabled = true;
+        answerLocked = false;
+        characterTalkDiv.innerHTML = `"Excellent selection! Now prove you recognize ${selectedPlateName}. Pick the correct name!"`;
+    }
+
+    function handlePlateAnswer(selectedOption, btnElement) {
+        if (answerLocked) return;
+        if (selectedOption === selectedPlateName) {
+            // correct plate identification
+            totalScore += 10;
+            updateUI_Score();
+            feedbackDiv.innerHTML = `✅ CORRECT! ${selectedPlateName} is a major tectonic zone. +10 survival points! Now prepare for earthquake preparedness training.`;
+            characterTalkDiv.innerHTML = `🏅 "Brilliant! ${selectedPlateName} is famous for earthquakes. Let's test your survival instincts!"`;
+            answerLocked = true;
+            // disable plate answer btns
+            document.querySelectorAll('#optionsContainer .quiz-btn').forEach(btn => btn.disabled = true);
+            // load survival questions for that plate
+            loadSurvivalQuestionsForPlate(selectedPlateName);
+            nextButton.disabled = false;
+        } else {
+            feedbackDiv.innerHTML = `❌ Incorrect. The region belongs to ${selectedPlateName}. Try again? -0 points but you can re-select map zone.`;
+            characterTalkDiv.innerHTML = `🧐 "That's not the correct plate. Refresh by clicking another region or restart, but you can try another map zone."`;
+            // not locking but we let user click map again? But to keep flow, we allow restart but map already selected. For usability: reset map selection state?
+            // But we give reset option. We'll just allow them to reset manually via button.
+        }
+    }
+
+    function loadSurvivalQuestionsForPlate(plate) {
+        let questionsArray = survivalBank[plate];
+        if (!questionsArray || questionsArray.length === 0) {
+            questionsArray = [...defaultSurvival];
+        } else {
+            // clone to avoid mutation
+            questionsArray = [...questionsArray];
+        }
+        currentSurvivalSet = questionsArray;
+        currentSurvivalIndex = 0;
+        currentPhase = "SURVIVAL_QUESTIONS";
+        renderSurvivalQuestion();
+    }
+
+    function renderSurvivalQuestion() {
+        if (currentSurvivalIndex >= currentSurvivalSet.length) {
+            finishGame();
+            return;
+        }
+        const q = currentSurvivalSet[currentSurvivalIndex];
+        activeQuestionDiv.innerHTML = `⚠️ EARTHQUAKE SURVIVAL ROUND ${currentSurvivalIndex+1}/${currentSurvivalSet.length}<br>${q.question}`;
+        optionsContainer.innerHTML = "";
+        answerLocked = false;
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = "quiz-btn";
+            btn.innerHTML = `🔹 ${opt}`;
+            btn.addEventListener('click', () => handleSurvivalAnswer(idx, q, btn));
+            optionsContainer.appendChild(btn);
+        });
+        feedbackDiv.innerHTML = "📘 Select the best precaution or survival skill.";
+        nextButton.disabled = true;
+        characterTalkDiv.innerHTML = `🧭 "${q.question.substring(0, 80)}... Choose the safest action!"`;
+    }
+
+    function handleSurvivalAnswer(selectedIdx, currentQuestion, btnElement) {
+        if (answerLocked) return;
+        const isCorrect = (selectedIdx === currentQuestion.correct);
+        if (isCorrect) {
+            totalScore += currentQuestion.points;
+            updateUI_Score();
+            feedbackDiv.innerHTML = `✅ ${currentQuestion.explanation} (+${currentQuestion.points} pts)`;
+            characterTalkDiv.innerHTML = `🎉 "Excellent choice! ${currentQuestion.explanation.substring(0, 100)}"`;
+        } else {
+            const correctText = currentQuestion.options[currentQuestion.correct];
+            feedbackDiv.innerHTML = `❌ Wrong! The correct answer is: "${correctText}". ${currentQuestion.explanation} (0 pts)`;
+            characterTalkDiv.innerHTML = `📚 "Stay sharp! ${correctText} is the right move. Remember for future quakes!"`;
+        }
+        answerLocked = true;
+        // disable all option buttons
+        document.querySelectorAll('#optionsContainer .quiz-btn').forEach(btn => btn.disabled = true);
+        nextButton.disabled = false;
+    }
+
+    function nextSurvivalStage() {
+        if (!answerLocked && currentPhase === "SURVIVAL_QUESTIONS") {
+            feedbackDiv.innerHTML = "⚠️ Please answer the current survival question first!";
+            return;
+        }
+        if (currentPhase === "SURVIVAL_QUESTIONS") {
+            currentSurvivalIndex++;
+            if (currentSurvivalIndex < currentSurvivalSet.length) {
+                renderSurvivalQuestion();
+            } else {
+                finishGame();
+            }
+        } else if (currentPhase === "PLATE_QUIZ" && answerLocked) {
+            // after plate identification answered, next goes to survival
+            if (currentSurvivalSet && currentSurvivalSet.length) {
+                renderSurvivalQuestion();
+            } else {
+                finishGame();
+            }
+        } else {
+            if(currentPhase !== "SURVIVAL_QUESTIONS") feedbackDiv.innerHTML = "🌍 Click on the map to choose a seismic plate first!";
+        }
+    }
+
+    function finishGame() {
+        currentPhase = "COMPLETED";
+        activeQuestionDiv.innerHTML = `🏆 EXPEDITION COMPLETE! Your final score: ${totalScore} points. You've mastered earthquake plate tectonics and survival!`;
+        optionsContainer.innerHTML = "";
+        feedbackDiv.innerHTML = "🌏 You are now a certified National Geographic Seismic Scout! Stay safe and share your knowledge.";
+        characterTalkDiv.innerHTML = `🎖️ "Incredible work, adventurer! You've learned critical earthquake precautions. Keep exploring!"`;
+        nextButton.disabled = true;
+        // Disable map polygons to avoid further clicks
+        document.querySelectorAll('.world-map-svg polygon').forEach(poly => {
+            poly.style.pointerEvents = "none";
+            poly.style.opacity = "0.5";
+        });
+    }
+
+    // Map Interaction
+    function initMapInteractions() {
+        const polygons = document.querySelectorAll('.world-map-svg polygon');
+        polygons.forEach(poly => {
+            poly.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (currentPhase === "COMPLETED") {
+                    feedbackDiv.innerHTML = "🏁 Game finished. Press RESTART ADVENTURE to explore again!";
+                    return;
+                }
+                if (currentPhase === "SURVIVAL_QUESTIONS") {
+                    feedbackDiv.innerHTML = "⚠️ You are already in survival training! Finish current quiz or press restart.";
+                    return;
+                }
+                const plate = poly.getAttribute('data-plate');
+                if (plate && (currentPhase === "MAP_SELECTION" || currentPhase === "PLATE_QUIZ" && !answerLocked)) {
+                    askPlateName(plate);
+                } else if (currentPhase === "PLATE_QUIZ" && answerLocked) {
+                    feedbackDiv.innerHTML = "✅ You already identified the plate! Click 'CONTINUE EXPEDITION' for survival training.";
+                }
+            });
+        });
+    }
+
+    // Event listeners
+    nextButton.addEventListener('click', () => {
+        if (currentPhase === "PLATE_QUIZ" && answerLocked) {
+            nextSurvivalStage();
+        } else if (currentPhase === "SURVIVAL_QUESTIONS") {
+            nextSurvivalStage();
+        } else if (currentPhase === "MAP_SELECTION") {
+            feedbackDiv.innerHTML = "🌋 First, click any colored seismic zone on the world map!";
+        } else {
+            if(!answerLocked && currentPhase !== "COMPLETED") feedbackDiv.innerHTML = "⚠️ Please answer current question first!";
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        fullReset();
+        // re-enable polygons interaction visually
+        document.querySelectorAll('.world-map-svg polygon').forEach(poly => {
+            poly.style.pointerEvents = "auto";
+            poly.style.opacity = "0.85";
+        });
+        currentPhase = "MAP_SELECTION";
+        answerLocked = false;
+        selectedPlateName = "";
+        currentSurvivalSet = [];
+        currentSurvivalIndex = 0;
+    });
+
+    fullReset(); // init fresh
+    initMapInteractions();
+</script>
+</body>
+</html>
